@@ -1,8 +1,13 @@
 set ambiwidth=double
 set lines=40
 set columns=120
-let &guifont = "Ricty Discord for Powerline Regular 13.5"
-let &guifontwide = "Ricty Discord for Powerline Regular 13.5"
+" guifont の書式は GUI ごとに異なる (MacVim: "名前:h13.5", GTK: "名前 13.5")
+if has('gui_macvim')
+  let &guifont = 'Liga HackGenNerd Console:h13.5'
+elseif has('gui_gtk')
+  let &guifont = 'Liga HackGenNerd Console 13.5'
+endif
+let &guifontwide = &guifont
 au BufEnter * execute 'lcd ' fnameescape(expand('%:p:h'))
 set visualbell t_vb=
 "センタークリックペースト無効化

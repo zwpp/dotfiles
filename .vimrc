@@ -1,4 +1,3 @@
-set nocompatible	" vi互換の排除
 set re=1 " syntax highlightが重くならないための設定
 " 検索 {{{
 set incsearch
@@ -173,8 +172,8 @@ let g:quickrun_config.cpp = {
 "}}}
 "lightline{{{
 let g:lightline = {
-\			'separator': { 'left': "\u2b80", 'right': "\u2b82" },
-\			'subseparator': { 'left': "\u2b81", 'right': "\u2b83" }
+      \ 'separator': { 'left': "\ue0b0", 'right': "\ue0b2"},
+      \ 'subseparator': { 'left': "\ue0b1", 'right': "\ue0b3"}
 \}
 "}}}
 " incsearch{{{
