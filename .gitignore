@@ -4,3 +4,5 @@
 .vim/colors/*
 .vim/.netrwhist
 
+.vim/plugged/*
+.vim/autoload/plug.vim

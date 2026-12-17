@@ -22,66 +22,63 @@ set hidden
 imap <F1> <Esc>
 map <F1> <Esc>
 "}}}
-" Scripts for NeoBundle  {{{
-if has('vim_starting')
-  set nocompatible               " Be iMproved
-
-  " Required:
-  set runtimepath+=~/.vim/bundle/neobundle.vim/
+" Plugins (vim-plug)  {{{
+" plug.vim が無ければ取得する (curl が無い・オフラインなら plugin なしで起動)
+let s:plug_vim = expand('~/.vim/autoload/plug.vim')
+if !filereadable(s:plug_vim) && executable('curl')
+  silent execute '!curl -fsSLo ' . shellescape(s:plug_vim) . ' --create-dirs'
+  \ 'https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
 endif
 
-" Required:
-call neobundle#begin(expand('~/.vim/bundle/'))
+if filereadable(s:plug_vim)
+  call plug#begin('~/.vim/plugged')
+  " My Plugins here: {{{
+  Plug 'tpope/vim-fugitive'
+  Plug 'ctrlpvim/ctrlp.vim'
+  Plug 'flazz/vim-colorschemes'
+  Plug 'mattn/vim-gist'
+  Plug 'mattn/webapi-vim'
+  Plug 'tpope/vim-endwise'
+  Plug 'tomtom/tcomment_vim'
+  Plug 'Shougo/neocomplete.vim'
+  Plug 'vim-scripts/sudo.vim'
+  Plug 'Shougo/neosnippet.vim'
+  Plug 'Shougo/neosnippet-snippets'
+  Plug 'osyo-manga/vim-stargate'
+  Plug 'Shougo/unite.vim'
+  Plug 'Shougo/unite-outline'
+  "Plug '2GMon/mikutter_mode.vim'
+  Plug 'zwpp/mikutter_mode.vim'
+  Plug 'thinca/vim-quickrun'
+  Plug 'itchyny/lightline.vim'
+  Plug 'haya14busa/incsearch.vim'
+  Plug 'vim-ruby/vim-ruby'
+  Plug 'vim-jp/vimdoc-ja'
+  Plug 'dart-lang/dart-vim-plugin'
+  Plug 'shiracamus/vim-syntax-x86-objdump-d'
+  Plug 'Shougo/vinarise.vim'
+  Plug 'Shougo/vimproc.vim', { 'do': 'make' }
+  Plug 'tpope/vim-surround'
+  Plug 'kana/vim-textobj-user'
+  Plug 'kana/vim-operator-user'
+  Plug 'kana/vim-textobj-line'
+  Plug 'emonkak/vim-operator-comment'
+  Plug 'ngmy/vim-rubocop'
+  Plug 'osyo-manga/vim-reunions'
+  Plug 'osyo-manga/vim-marching', { 'for': ['c', 'cpp'] }
+  " }}}
+  call plug#end() " filetype plugin indent on / syntax enable もここで行われる
 
-" Let NeoBundle manage NeoBundle
-" Required:
-NeoBundleFetch 'Shougo/neobundle.vim'
-" My NeoBundles here: {{{
-NeoBundle 'tpope/vim-fugitive'
-NeoBundle 'kien/ctrlp.vim'
-NeoBundle 'flazz/vim-colorschemes'
-NeoBundle 'mattn/gist-vim'
-NeoBundle 'mattn/webapi-vim'
-NeoBundle 'tpope/vim-endwise'
-NeoBundle 'tomtom/tcomment_vim'
-NeoBundle 'Shougo/neocomplete'
-NeoBundle 'sudo.vim'
-NeoBundle 'Shougo/neosnippet.vim'
-NeoBundle 'Shougo/neosnippet-snippets'
-NeoBundle 'osyo-manga/vim-stargate'
-NeoBundle 'Shougo/unite.vim'
-NeoBundle 'Shougo/unite-outline'
-"NeoBundle '2GMon/mikutter_mode.vim'
-NeoBundle 'zwpp/mikutter_mode.vim'
-NeoBundle 'thinca/vim-quickrun'
-NeoBundle 'itchyny/lightline.vim'
-NeoBundle 'haya14busa/incsearch.vim'
-NeoBundle 'vim-ruby/vim-ruby'
-NeoBundle 'vim-jp/vimdoc-ja'
-NeoBundle 'dart-lang/dart-vim-plugin'
-NeoBundle 'shiracamus/vim-syntax-x86-objdump-d'
-NeoBundle 'Shougo/vinarise'
-NeoBundle 'Shougo/vimproc.vim', {'build' : { 'linux' : 'make' } }
-NeoBundle 'surround.vim'
-NeoBundle 'kana/vim-textobj-user'
-NeoBundle 'kana/vim-operator-user'
-NeoBundle 'kana/vim-textobj-line'
-NeoBundle 'emonkak/vim-operator-comment'
-NeoBundle 'ngmy/vim-rubocop'
-" }}}
-" You can specify revision/branch/tag.
-" NeoBundle Shougo/vimshell, { rev : 3787e5 }
-
-" Required:
-call neobundle#end()
-
-" Required:
-filetype plugin indent on
-
-" If there are uninstalled bundles found on startup,
-" this will conveniently prompt you to install them.
-NeoBundleCheck
-" End NeoBundle Scripts-------------------------
+  " 未インストールの plugin があれば起動時に入れる
+  augroup vimrc_plug
+    autocmd!
+    autocmd VimEnter * if len(filter(values(g:plugs), '!isdirectory(v:val.dir)'))
+    \ | PlugInstall --sync | source $MYVIMRC
+    \ | endif
+  augroup END
+else
+  filetype plugin indent on
+endif
 " }}}
 " 画面表示 {{{
 syntax on	" 色分け
@@ -89,7 +86,7 @@ set number	" 行番号
 set shiftwidth=4
 set tabstop=4
 " colorscheme railscasts
-colorscheme molokai
+silent! colorscheme molokai
 set list
 let &listchars="tab:\u21e5 ,trail:\u02fd,eol:\u21b2,extends:»,precedes:«,nbsp:%"
 set cursorline
@@ -105,11 +102,12 @@ set laststatus=2
 " }}}
 let $DOTVIM = $HOME . '/.vim'
 " 存在するディレクトリだけ path に追加する (環境ごとに無いものは無視)
-for s:dir in [
+" (再読み込みで重複しないよう起動時のみ)
+for s:dir in has('vim_starting') ? [
 \   '/usr/local/include',
 \   expand('~/ETrobo/ev3rt/hrp2/workspace/common/lib/libcpp-ev3/include'),
 \   expand('~/ETrobo/ev3rt/hrp2/target/ev3_gcc/api/include'),
-\ ]
+\ ] : []
   if isdirectory(s:dir)
     let &path .= ',' . s:dir
   endif
@@ -201,10 +199,6 @@ map g* <Plug>(incsearch-nohl-g*)
 map g# <Plug>(incsearch-nohl-g#)
 "}}}
 " vim-marching"{{{
-NeoBundleLazy 'osyo-manga/vim-marching', {
-\			  'depends' : ['Shougo/vimproc.vim', 'osyo-manga/vim-reunions'],
-\			  'autoload' : {'filetypes' : ['c', 'cpp']}
-\			  }
 " use with NeoComplete
 let g:marching_enable_neocomplete = 1
 
