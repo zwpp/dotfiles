@@ -66,6 +66,7 @@ if filereadable(s:plug_vim)
   Plug 'dart-lang/dart-vim-plugin'
   Plug 'shiracamus/vim-syntax-x86-objdump-d'
   Plug 'fidian/hexmode'
+  Plug 'Shougo/vinarise.vim' " ビットマップ表示用 (要 +python3)
   Plug 'tpope/vim-surround'
   Plug 'kana/vim-textobj-user'
   Plug 'kana/vim-textobj-line'
@@ -215,7 +216,7 @@ nnoremap <C-p> :<C-u>Files<CR>
 " 権限の無いファイルは開く/保存時に自動で sudo (旧 sudo.vim の sudo:% は suda://%)
 let g:suda_smart_edit = 1
 "}}}
-" バイナリ編集 (hexmode + xxd){{{
+" バイナリ編集 (hexmode + xxd, ビットマップ表示は vinarise){{{
 " vim -b で開くか、以下の拡張子なら自動で xxd 表示。:Hexmode で切り替え
 let g:hexmode_patterns = '*.bin,*.exe,*.dll,*.o,*.obj,*.so,*.a,*.dylib,*.out,*.elf,*.class'
 let g:hexmode_xxd_options = '-g 1'
@@ -229,6 +230,18 @@ function! s:objdump(file) abort
   setlocal filetype=dis nomodified
 endfunction
 command! -nargs=? -complete=file Objdump call s:objdump(<q-args>)
+" ビットマップ表示だけ vinarise を使う (自動判定は hexmode に任せる)
+" NUL / 制御文字 / ASCII / 0x80 以上を色分け。GUI 向け (端末では遅い)
+let g:vinarise_enable_auto_detect = 0
+function! s:bitmapview(file) abort
+  if !has('python3')
+    echohl ErrorMsg | echo 'BitmapView: +python3 の Vim が必要です' | echohl None
+    return
+  endif
+  execute 'Vinarise' fnameescape(fnamemodify(empty(a:file) ? expand('%') : a:file, ':p'))
+  VinarisePluginBitmapView
+endfunction
+command! -nargs=? -complete=file BitmapView call s:bitmapview(<q-args>)
 "}}}
 " Gist.vim{{{
 let g:gist_detect_filetype = 1
