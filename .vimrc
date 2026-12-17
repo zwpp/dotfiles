@@ -34,12 +34,14 @@ if filereadable(s:plug_vim)
   call plug#begin('~/.vim/plugged')
   " My Plugins here: {{{
   Plug 'tpope/vim-fugitive'
-  Plug 'ctrlpvim/ctrlp.vim'
-  Plug 'flazz/vim-colorschemes'
+  Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+  Plug 'junegunn/fzf.vim'
+  Plug 'tomasr/molokai'
   Plug 'mattn/vim-gist'
   Plug 'mattn/webapi-vim'
   Plug 'tpope/vim-endwise'
   Plug 'tomtom/tcomment_vim'
+  Plug 'lambdalisue/vim-suda'
   " 補完・LSP
   Plug 'prabirshrestha/vim-lsp'
   Plug 'mattn/vim-lsp-settings'
@@ -47,17 +49,14 @@ if filereadable(s:plug_vim)
   Plug 'prabirshrestha/asyncomplete-lsp.vim'
   Plug 'prabirshrestha/asyncomplete-buffer.vim'
   Plug 'prabirshrestha/asyncomplete-neosnippet.vim'
-  Plug 'vim-scripts/sudo.vim'
   Plug 'Shougo/neosnippet.vim'
   Plug 'Shougo/neosnippet-snippets'
   Plug 'osyo-manga/vim-stargate'
-  Plug 'Shougo/unite.vim'
-  Plug 'Shougo/unite-outline'
   "Plug '2GMon/mikutter_mode.vim'
   Plug 'zwpp/mikutter_mode.vim'
   Plug 'thinca/vim-quickrun'
   Plug 'itchyny/lightline.vim'
-  Plug 'haya14busa/incsearch.vim'
+  Plug 'haya14busa/is.vim'
   Plug 'vim-ruby/vim-ruby'
   Plug 'vim-jp/vimdoc-ja'
   Plug 'dart-lang/dart-vim-plugin'
@@ -65,9 +64,7 @@ if filereadable(s:plug_vim)
   Plug 'Shougo/vinarise.vim'
   Plug 'tpope/vim-surround'
   Plug 'kana/vim-textobj-user'
-  Plug 'kana/vim-operator-user'
   Plug 'kana/vim-textobj-line'
-  Plug 'emonkak/vim-operator-comment'
   " }}}
   call plug#end() " filetype plugin indent on / syntax enable もここで行われる
 
@@ -203,17 +200,16 @@ let g:lightline = {
       \ 'subseparator': { 'left': "\ue0b1", 'right': "\ue0b3"}
 \}
 "}}}
-" incsearch{{{
-map / <Plug>(incsearch-forward)
-map ? <Plug>(incsearch-backward)
-map g/ <Plug>(incsearch-stay)
-let g:incsearch#auto_nohlsearch = 1
-map n  <Plug>(incsearch-nohl-n)
-map N  <Plug>(incsearch-nohl-N)
-map *  <Plug>(incsearch-nohl-*)
-map #  <Plug>(incsearch-nohl-#)
-map g* <Plug>(incsearch-nohl-g*)
-map g# <Plug>(incsearch-nohl-g#)
+" 検索 (is.vim){{{
+" 本体の incsearch を使い、カーソル移動で検索ハイライトを自動で消す
+"}}}
+" fzf{{{
+" ctrlp と同じ <C-p> でファイル検索 (アウトラインは LSP の :LspDocumentSymbol)
+nnoremap <C-p> :<C-u>Files<CR>
+"}}}
+" suda{{{
+" 権限の無いファイルは開く/保存時に自動で sudo (旧 sudo.vim の sudo:% は suda://%)
+let g:suda_smart_edit = 1
 "}}}
 " Vinarise{{{
 let g:vinarise_enable_auto_detect = 1
