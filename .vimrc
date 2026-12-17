@@ -40,7 +40,13 @@ if filereadable(s:plug_vim)
   Plug 'mattn/webapi-vim'
   Plug 'tpope/vim-endwise'
   Plug 'tomtom/tcomment_vim'
-  Plug 'Shougo/neocomplete.vim'
+  " 補完・LSP
+  Plug 'prabirshrestha/vim-lsp'
+  Plug 'mattn/vim-lsp-settings'
+  Plug 'prabirshrestha/asyncomplete.vim'
+  Plug 'prabirshrestha/asyncomplete-lsp.vim'
+  Plug 'prabirshrestha/asyncomplete-buffer.vim'
+  Plug 'prabirshrestha/asyncomplete-neosnippet.vim'
   Plug 'vim-scripts/sudo.vim'
   Plug 'Shougo/neosnippet.vim'
   Plug 'Shougo/neosnippet-snippets'
@@ -57,15 +63,11 @@ if filereadable(s:plug_vim)
   Plug 'dart-lang/dart-vim-plugin'
   Plug 'shiracamus/vim-syntax-x86-objdump-d'
   Plug 'Shougo/vinarise.vim'
-  Plug 'Shougo/vimproc.vim', { 'do': 'make' }
   Plug 'tpope/vim-surround'
   Plug 'kana/vim-textobj-user'
   Plug 'kana/vim-operator-user'
   Plug 'kana/vim-textobj-line'
   Plug 'emonkak/vim-operator-comment'
-  Plug 'ngmy/vim-rubocop'
-  Plug 'osyo-manga/vim-reunions'
-  Plug 'osyo-manga/vim-marching', { 'for': ['c', 'cpp'] }
   " }}}
   call plug#end() " filetype plugin indent on / syntax enable もここで行われる
 
@@ -113,41 +115,56 @@ for s:dir in has('vim_starting') ? [
   endif
 endfor
 unlet! s:dir
-" NeoComplete{{{
-
-let g:neocomplete#enable_at_startup = 1
-let g:neocomplete#enable_ignore_case = 1
-let g:neocomplete#enable_smart_case = 1
-if !exists('g:neocomplete#keyword_patterns')
-    let g:neocomplete#keyword_patterns = {}
-endif
-let g:neocomplete#keyword_patterns._ = '\h\w*'
-let g:neocomplete#keyword_patterns.c = '\h\w*\|#\w*'
-let g:neocomplete#auto_completion_start_length = 2
-if !exists('g:neocomplete#force_omni_input_patterns')
-    let g:neocomplete#force_omni_input_patterns = {}
-endif
-let g:neocomplete#force_omni_input_patterns.ruby = '[^. *\t]\.\w*\|\h\w*::'
+" LSP (vim-lsp + vim-lsp-settings){{{
+" サーバーは :LspInstallServer で入れる (PATH 上にあればそれを使う)
+let g:lsp_diagnostics_echo_cursor = 1
+function! s:on_lsp_buffer_enabled() abort
+  setlocal omnifunc=lsp#complete
+  if exists('+tagfunc')
+    setlocal tagfunc=lsp#tagfunc
+  endif
+  nmap <buffer> gd   <Plug>(lsp-definition)
+  nmap <buffer> gr   <Plug>(lsp-references)
+  nmap <buffer> K    <Plug>(lsp-hover)
+  nmap <buffer> <F2> <Plug>(lsp-rename)
+  nmap <buffer> [g   <Plug>(lsp-previous-diagnostic)
+  nmap <buffer> ]g   <Plug>(lsp-next-diagnostic)
+endfunction
+augroup vimrc_lsp
+  autocmd!
+  autocmd User lsp_buffer_enabled call s:on_lsp_buffer_enabled()
+augroup END
+"}}}
+" 補完 (asyncomplete){{{
+let g:asyncomplete_min_chars = 2
+augroup vimrc_asyncomplete
+  autocmd!
+  autocmd User asyncomplete_setup call asyncomplete#register_source(
+  \ asyncomplete#sources#buffer#get_source_options({
+  \   'name': 'buffer',
+  \   'allowlist': ['*'],
+  \   'completor': function('asyncomplete#sources#buffer#completor'),
+  \ }))
+  autocmd User asyncomplete_setup call asyncomplete#register_source(
+  \ asyncomplete#sources#neosnippet#get_source_options({
+  \   'name': 'neosnippet',
+  \   'allowlist': ['*'],
+  \   'completor': function('asyncomplete#sources#neosnippet#completor'),
+  \ }))
+augroup END
 " Plugin keymap"{{{
 inoremap <expr><S-TAB> pumvisible() ? "\<C-p>" : "\<S-TAB>"
-inoremap <expr><Space> pumvisible() ? neocomplete#close_popup() : "\<Space>"
-" inoremap <expr><CR> pumvisible() ? neocomplete#close_popup() : "\<CR>""}}}
-
-" Define dictionary."{{{
-let g:neocomplete#sources#dictionary#dictionaries = {
-\		'default' : '',
-\		'c' : $DOTVIM.'/dict/c.dict',
-\		'ruby' : $DOTVIM.'/dict/ruby.dict',
-\	}"}}}
+" neocomplete 時代と同じく、候補表示中の Space は確定のみ (空白は入らない)
+inoremap <expr><Space> pumvisible() ? asyncomplete#close_popup() : "\<Space>"
+"}}}
 
 augroup vimrc_filetype
   autocmd!
+  " 辞書は <C-x><C-k> で手動補完用
   autocmd FileType c setlocal dictionary=~/.vim/dict/c.dict
-  autocmd FileType c setlocal omnifunc=ccomplete#Complete
+  autocmd FileType ruby setlocal dictionary=~/.vim/dict/ruby.dict
   autocmd FileType whitespace setlocal nolist nocursorline nocursorcolumn
 augroup END
-inoremap <expr><C-h> neocomplete#smart_close_popup()."\<C-h>"
-inoremap <expr><BS> neocomplete#smart_close_popup()."\<C-h>"
 " }}}
 " NeoSnippet{{{
 " Plugin key-mappings."{{{
@@ -174,7 +191,7 @@ let g:neosnippet#snippets_directory = s:my_snippet
 "}}}
 " Quickrun{{{
 let g:quickrun_config = {
-\   '*': {'runmode': 'async:remote:vimproc'},
+\   '*': {'runner': 'job'},
 \ }
 let g:quickrun_config.cpp = {
 \   'cmdopt': '-std=c++14'
@@ -197,17 +214,6 @@ map *  <Plug>(incsearch-nohl-*)
 map #  <Plug>(incsearch-nohl-#)
 map g* <Plug>(incsearch-nohl-g*)
 map g# <Plug>(incsearch-nohl-g#)
-"}}}
-" vim-marching"{{{
-" use with NeoComplete
-let g:marching_enable_neocomplete = 1
-
-if !exists('g:neocomplete#force_omni_input_patterns')
-  let g:neocomplete#force_omni_input_patterns = {}
-endif
-
-let g:neocomplete#force_omni_input_patterns.cpp =
-\		'[^.[:digit:] *\t]\%(\.\|->\)\w*\|\h\w*::\w*'
 "}}}
 " Vinarise{{{
 let g:vinarise_enable_auto_detect = 1
