@@ -61,7 +61,7 @@ if filereadable(s:plug_vim)
   Plug 'vim-jp/vimdoc-ja'
   Plug 'dart-lang/dart-vim-plugin'
   Plug 'shiracamus/vim-syntax-x86-objdump-d'
-  Plug 'Shougo/vinarise.vim'
+  Plug 'fidian/hexmode'
   Plug 'tpope/vim-surround'
   Plug 'kana/vim-textobj-user'
   Plug 'kana/vim-textobj-line'
@@ -211,8 +211,20 @@ nnoremap <C-p> :<C-u>Files<CR>
 " 権限の無いファイルは開く/保存時に自動で sudo (旧 sudo.vim の sudo:% は suda://%)
 let g:suda_smart_edit = 1
 "}}}
-" Vinarise{{{
-let g:vinarise_enable_auto_detect = 1
+" バイナリ編集 (hexmode + xxd){{{
+" vim -b で開くか、以下の拡張子なら自動で xxd 表示。:Hexmode で切り替え
+let g:hexmode_patterns = '*.bin,*.exe,*.dll,*.o,*.obj,*.so,*.a,*.dylib,*.out,*.elf,*.class'
+let g:hexmode_xxd_options = '-g 1'
+" 旧 :VinarisePluginDump の代わり: objdump -d の結果を dis シンタックスで開く
+function! s:objdump(file) abort
+  let l:file = fnamemodify(empty(a:file) ? expand('%') : a:file, ':p')
+  new
+  setlocal buftype=nofile bufhidden=wipe noswapfile
+  execute 'silent read !objdump -d ' . shellescape(l:file)
+  silent 1delete _
+  setlocal filetype=dis nomodified
+endfunction
+command! -nargs=? -complete=file Objdump call s:objdump(<q-args>)
 "}}}
 " Gist.vim{{{
 let g:gist_detect_filetype = 1
