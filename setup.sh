@@ -11,9 +11,9 @@ if which zsh >/dev/null ;then
   curl -sL --proto-redir -all,https https://raw.githubusercontent.com/zplug/installer/master/installer.zsh | zsh
 fi
 
-#install neobundle if has vim
+#vim: plugin は vim-plug で入れる (vimrc が plug.vim を取得する)
 if which vim >/dev/null ;then
-  curl https://raw.githubusercontent.com/Shougo/neobundle.vim/master/bin/install.sh |sh
-  mkdir -p .vim/swp
+  mkdir -p $HOME/dotfiles/.vim/swp
+  vim -N -es -u $HOME/.vimrc -i NONE -c 'PlugInstall --sync' -c 'qa'
 fi
 
