@@ -10,6 +10,10 @@ setglobal fileencoding=utf-8 " set だと非 modifiable なバッファで再読
 " set backupdir=$HOME/.vim/backup
 set nobackup
 set directory=$HOME/.vim/swp
+" swp ディレクトリが無いとスワップを作れず E303 になるので作っておく
+if !isdirectory(expand('~/.vim/swp'))
+  call mkdir(expand('~/.vim/swp'), 'p')
+endif
 set tags=tags;
 " }}}
 " 操作性  {{{

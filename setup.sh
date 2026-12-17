@@ -7,12 +7,12 @@ do
 done
 #install zplug
 
-if which zsh >/dev/null ;then
+if command -v zsh >/dev/null ;then
   curl -sL --proto-redir -all,https https://raw.githubusercontent.com/zplug/installer/master/installer.zsh | zsh
 fi
 
 #vim: plugin は vim-plug で入れる (vimrc が plug.vim を取得する)
-if which vim >/dev/null ;then
+if command -v vim >/dev/null ;then
   mkdir -p $HOME/dotfiles/.vim/swp
   vim -N -es -u $HOME/.vimrc -i NONE -c 'PlugInstall --sync' -c 'qa'
 fi
