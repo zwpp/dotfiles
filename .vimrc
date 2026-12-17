@@ -1,11 +1,11 @@
-set re=1 " syntax highlightが重くならないための設定
+set re=1 " syntax highlightが重くならないための設定 (TODO: 外して重さを計測する)
 " 検索 {{{
 set incsearch
 set hlsearch
 " }}}
 " ファイル処理  {{{
 set encoding=utf-8
-set fileencodings=ucs-bom,utf-8,iso-2022-jp,cp932,euc-jp,default,latin,iso-8851
+set fileencodings=ucs-bom,utf-8,iso-2022-jp,cp932,euc-jp,default,latin1
 set fileencoding=utf-8
 " set backupdir=$HOME/.vim/backup
 set nobackup
@@ -13,9 +13,8 @@ set directory=$HOME/.vim/swp
 set tags=tags;
 " }}}
 " 操作性  {{{
-set notimeout
-set ttimeout
-set timeoutlen=100
+" マッピングは待ち続け、キーコードだけ 100ms でタイムアウト
+set notimeout ttimeout ttimeoutlen=100
 set vb t_vb=
 set backspace=indent,eol,start
 set ignorecase
@@ -96,13 +95,26 @@ let &listchars="tab:\u21e5 ,trail:\u02fd,eol:\u21b2,extends:»,precedes:«,nbsp:
 set cursorline
 set cursorcolumn
 set ambiwidth=double
+" ambiwidth=double だと Powerline/Nerd Font 記号 (私用領域) まで2幅になるので1幅に戻す
+" (setcellwidths は 8.2.1535 以降)
+if exists('*setcellwidths')
+  call setcellwidths([[0xe0a0, 0xe0d7, 1]])
+endif
 set showcmd
 set laststatus=2
 " }}}
 let $DOTVIM = $HOME . '/.vim'
-set path+=.,/usr/include/c++/4.6,/usr/include/c++/4.6/x86_64-linux-gnu,/usr/include/c++/4.6/backward,/usr/local/include,/usr/include/x86_64-linux-gnu,/usr/include,/usr/include/clang/3.0/include/,/usr/lib/gcc/x86_64-linux-gnu/4.6/include/,/usr/lib/gcc/x86_64-linux-gnu/4.6/include-fixed/
-set path+=/usr/include/qt4/QtCore,/usr/include/qt4/QtGui,/usr/include/qt4
-set path+=/home/zw/ETrobo/ev3rt/hrp2/workspace/common/lib/libcpp-ev3/include,/home/zw/ETrobo/ev3rt/hrp2/target/ev3_gcc/api/include
+" 存在するディレクトリだけ path に追加する (環境ごとに無いものは無視)
+for s:dir in [
+\   '/usr/local/include',
+\   expand('~/ETrobo/ev3rt/hrp2/workspace/common/lib/libcpp-ev3/include'),
+\   expand('~/ETrobo/ev3rt/hrp2/target/ev3_gcc/api/include'),
+\ ]
+  if isdirectory(s:dir)
+    let &path .= ',' . s:dir
+  endif
+endfor
+unlet! s:dir
 " NeoComplete{{{
 
 let g:neocomplete#enable_at_startup = 1
@@ -119,7 +131,6 @@ if !exists('g:neocomplete#force_omni_input_patterns')
 endif
 let g:neocomplete#force_omni_input_patterns.ruby = '[^. *\t]\.\w*\|\h\w*::'
 " Plugin keymap"{{{
-inoremap <expr><TAB> pumvisible() ? "\<C-n>" : "\<TAB>"
 inoremap <expr><S-TAB> pumvisible() ? "\<C-p>" : "\<S-TAB>"
 inoremap <expr><Space> pumvisible() ? neocomplete#close_popup() : "\<Space>"
 " inoremap <expr><CR> pumvisible() ? neocomplete#close_popup() : "\<CR>""}}}
@@ -131,11 +142,12 @@ let g:neocomplete#sources#dictionary#dictionaries = {
 \		'ruby' : $DOTVIM.'/dict/ruby.dict',
 \	}"}}}
 
-autocmd FileType c set dictionary='~/.vim/dict/c.dict'
-autocmd FileType c set omnifunc=ccomplete#Complete
-autocmd FileType whitespace set nolist
-autocmd FileType whitespace set nocursorline
-autocmd FileType whitespace set nocursorcolumn
+augroup vimrc_filetype
+  autocmd!
+  autocmd FileType c setlocal dictionary=~/.vim/dict/c.dict
+  autocmd FileType c setlocal omnifunc=ccomplete#Complete
+  autocmd FileType whitespace setlocal nolist nocursorline nocursorcolumn
+augroup END
 inoremap <expr><C-h> neocomplete#smart_close_popup()."\<C-h>"
 inoremap <expr><BS> neocomplete#smart_close_popup()."\<C-h>"
 " }}}
@@ -210,5 +222,10 @@ let g:vinarise_enable_auto_detect = 1
 let g:gist_detect_filetype = 1
 
 "}}}
+
+" マシン固有の設定 (リポジトリ管理外)
+if filereadable(expand('~/.vimrc.local'))
+  source ~/.vimrc.local
+endif
 
 " vim:set ts=4 sw=4 ft=vim fenc=utf-8 foldmethod=marker :

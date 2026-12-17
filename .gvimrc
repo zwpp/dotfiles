@@ -8,7 +8,7 @@ elseif has('gui_gtk')
   let &guifont = 'Liga HackGenNerd Console 13.5'
 endif
 let &guifontwide = &guifont
-au BufEnter * execute 'lcd ' fnameescape(expand('%:p:h'))
+set autochdir
 set visualbell t_vb=
 "センタークリックペースト無効化
 map <MiddleMouse> <Nop>
