@@ -6,7 +6,7 @@ set hlsearch
 " ファイル処理  {{{
 set encoding=utf-8
 set fileencodings=ucs-bom,utf-8,iso-2022-jp,cp932,euc-jp,default,latin1
-set fileencoding=utf-8
+setglobal fileencoding=utf-8 " set だと非 modifiable なバッファで再読み込み時に E21
 " set backupdir=$HOME/.vim/backup
 set nobackup
 set directory=$HOME/.vim/swp
